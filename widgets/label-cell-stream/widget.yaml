@@ -22,6 +22,11 @@ props:
     description: 0.01 to 1. Darkens the image so the white text stays readable. Default 0.35.
     type: DECIMAL
     required: false
+  - name: reconnectSeconds
+    label: Reconnect interval (s)
+    description: The stream is re-opened this often (and on error / when the page becomes visible again) so a silently dead connection recovers. Default 60.
+    type: INTEGER
+    required: false
 component: oh-link
 config:
   action: navigate
@@ -43,9 +48,19 @@ config:
     box-shadow: '0px 5px 10px #00000026'
 slots:
   default:
-  - component: img
+  - component: iframe
     config:
-      src: =props.streamUrl
+      srcdoc: '=`<html><body style="margin:0;overflow:hidden;background:transparent"><script>
+        var u=${JSON.stringify(props.streamUrl)},s=${(props.reconnectSeconds || 60) * 1000},c=null,p=null;
+        function l(){if(p){p.src=""}
+        var i=p=new Image(),j=u+(u.indexOf("?")<0?"?":"&")+"_="+Date.now();
+        i.style.cssText="width:100%;height:100%;object-fit:cover;display:block;position:absolute;top:0;left:0";
+        i.onload=function(){if(c){c.src="";c.remove()}c=i;p=null};
+        i.onerror=function(){if(p===i){p=null;setTimeout(l,5000)}};
+        document.body.appendChild(i);i.src=j}
+        l();setInterval(l,s);
+        document.addEventListener("visibilitychange",function(){if(!document.hidden)l()});
+        </script></body></html>`'
       style:
         grid-area: 1 / 1
         display: block
@@ -53,7 +68,9 @@ slots:
         height: 100%
         min-width: 0
         min-height: 0
-        object-fit: cover
+        border: 0
+        pointer-events: none
+        background: transparent
   - component: div
     config:
       style:
