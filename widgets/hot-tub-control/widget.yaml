@@ -21,12 +21,49 @@ props:
   - {name: heaterEnergyItem, label: Heater energy, type: TEXT, context: item, defaultValue: Spa_Heater_Energy}
   - {name: pumpEnergyItem, label: Pumps energy, type: TEXT, context: item, defaultValue: Spa_Pump_Energy}
   - {name: circEnergyItem, label: Circulation pump energy, type: TEXT, context: item, defaultValue: Spa_Circulation_Pump_Energy}
+  - {name: spaLowItem, label: Trapdoor spa down, type: TEXT, context: item, defaultValue: Trapdoor_Spa_Bas}
+  - {name: openStopItem, label: Trapdoor open stop, type: TEXT, context: item, defaultValue: Trapdoor_Fdc_Ouverture}
+  - {name: closedStopItem, label: Trapdoor closed stop, type: TEXT, context: item, defaultValue: Trapdoor_Fdc_Fermeture}
+  - {name: upItem, label: Trapdoor up, type: TEXT, context: item, defaultValue: Trapdoor_Marche}
+  - {name: downItem, label: Trapdoor down, type: TEXT, context: item, defaultValue: Trapdoor_Descente}
+  - {name: pauseItem, label: Trapdoor pause, type: TEXT, context: item, defaultValue: Trapdoor_Etat_Pause}
+  - {name: errorItem, label: Trapdoor error, type: TEXT, context: item, defaultValue: Trapdoor_Etat_Erreur}
+  - {name: lightLabel, label: Light label, type: TEXT, required: false, groupName: labels, description: Defaults to "Light" when empty.}
+  - {name: colorLabel, label: Color label, type: TEXT, required: false, groupName: labels, description: Defaults to "Color" when empty.}
+  - {name: intensityLabel, label: Intensity label, type: TEXT, required: false, groupName: labels, description: Defaults to "Intensity" when empty.}
+  - {name: cycleLabel, label: Cycle label, type: TEXT, required: false, groupName: labels, description: Defaults to "Cycle" when empty.}
+  - {name: offLabel, label: Off label, type: TEXT, required: false, groupName: labels, description: Defaults to "Off" when empty.}
+  - {name: onLabel, label: On label, type: TEXT, required: false, groupName: labels, description: Defaults to "On" when empty.}
+  - {name: slowLabel, label: Slow label, type: TEXT, required: false, groupName: labels, description: Defaults to "Slow" when empty.}
+  - {name: normalLabel, label: Normal label, type: TEXT, required: false, groupName: labels, description: Defaults to "Normal" when empty.}
+  - {name: fastLabel, label: Fast label, type: TEXT, required: false, groupName: labels, description: Defaults to "Fast" when empty.}
+  - {name: jets1Label, label: Jets 1 label, type: TEXT, required: false, groupName: labels, description: Defaults to "Jets 1" when empty.}
+  - {name: jets2Label, label: Jets 2 label, type: TEXT, required: false, groupName: labels, description: Defaults to "Jets 2" when empty.}
+  - {name: cleanCycleLabel, label: Clean cycle label, type: TEXT, required: false, groupName: labels, description: Defaults to "Clean cycle" when empty.}
+  - {name: summerTimerLabel, label: Summer timer label, type: TEXT, required: false, groupName: labels, description: Defaults to "Summer timer" when empty.}
+  - {name: heatingLabel, label: Heating label, type: TEXT, required: false, groupName: labels, description: Defaults to "Heating" when empty.}
+  - {name: heaterIdleLabel, label: Heater idle label, type: TEXT, required: false, groupName: labels, description: Defaults to "Heater idle" when empty.}
+  - {name: outletLabel, label: Outlet label, type: TEXT, required: false, groupName: labels, description: Defaults to "Outlet" when empty.}
+  - {name: heaterLabel, label: Heater label, type: TEXT, required: false, groupName: labels, description: Defaults to "Heater" when empty.}
+  - {name: pumpsLabel, label: Pumps label, type: TEXT, required: false, groupName: labels, description: Defaults to "Pumps" when empty.}
+  - {name: circulationLabel, label: Circulation label, type: TEXT, required: false, groupName: labels, description: Defaults to "Circulation" when empty.}
+  - {name: totalLabel, label: Total label, type: TEXT, required: false, groupName: labels, description: Defaults to "Total" when empty.}
+  - {name: spaDownLabel, label: Spa down label, type: TEXT, required: false, groupName: labels, description: Defaults to "Spa down" when empty.}
+  - {name: trapdoorOpenLabel, label: Trapdoor open label, type: TEXT, required: false, groupName: labels, description: Defaults to "Trapdoor open" when empty.}
+  - {name: trapdoorClosedLabel, label: Trapdoor closed label, type: TEXT, required: false, groupName: labels, description: Defaults to "Trapdoor closed" when empty.}
+  - {name: upLabel, label: Up label, type: TEXT, required: false, groupName: labels, description: Defaults to "Up" when empty.}
+  - {name: downLabel, label: Down label, type: TEXT, required: false, groupName: labels, description: Defaults to "Down" when empty.}
+  - {name: pauseLabel, label: Pause label, type: TEXT, required: false, groupName: labels, description: Defaults to "Pause" when empty.}
+  - {name: errorLabel, label: Error label, type: TEXT, required: false, groupName: labels, description: Defaults to "Error" when empty.}
+  - {name: noErrorLabel, label: No error label, type: TEXT, required: false, groupName: labels, description: Defaults to "No error" when empty.}
+  parameterGroups:
+  - {name: labels, label: Labels (optional)}
 component: div
 config:
   style:
     display: flex
     flex-direction: column
-    gap: 0.4rem
+    gap: 0.3rem
     width: 100%
     max-width: =props.maxWidth || '40rem'
     margin: 0 auto
@@ -43,7 +80,7 @@ slots:
         justify-content: center
         align-items: center
         gap: 0.5rem
-        padding: 0.45rem
+        padding: 0.3rem
         background: 'var(--f7-card-bg-color, #ffffff)'
         border-radius: var(--f7-card-border-radius, 8px)
         box-shadow: '0px 5px 10px #00000026'
@@ -55,7 +92,7 @@ slots:
           style:
             display: grid
             width: 100%
-            max-width: 17rem
+            max-width: 16rem
         slots:
           default:
           - component: svg
@@ -158,7 +195,7 @@ slots:
                       actionCommand: =Math.min(40, Number.parseFloat(items[props.setpointItem].state) + 0.5) + ' °C'
       - component: div
         config:
-          content: "=(Number.parseFloat(items[props.heaterPowerItem].state) > 50 ? '🔥 Heating' : 'Heater idle') + ' · Outlet ' + (items[props.outletTempItem].displayState || items[props.outletTempItem].state)"
+          content: "=(Number.parseFloat(items[props.heaterPowerItem].state) > 50 ? '🔥 ' + (props.heatingLabel || 'Heating') : (props.heaterIdleLabel || 'Heater idle')) + ' · ' + (props.outletLabel || 'Outlet') + ' ' + (items[props.outletTempItem].displayState || items[props.outletTempItem].state)"
           style:
             color: "=Number.parseFloat(items[props.heaterPowerItem].state) > 50 ? '#e65100' : 'var(--f7-text-color)'"
             width: 100%
@@ -173,8 +210,8 @@ slots:
       in: >-
         =[
         {rows:[
-        {label:'', chips:[{n:'Light', i:props.lightsItem, t:true}]},
-        {label:'Color', chips:[
+        {label:'', chips:[{n:props.lightLabel || 'Light', i:props.lightsItem, t:true}]},
+        {label:props.colorLabel || 'Color', chips:[
         {n:'', i:props.colorItem, c:'Cyan', d:'#1e88e5'},
         {n:'', i:props.colorItem, c:'Green', d:'#00bcd4'},
         {n:'', i:props.colorItem, c:'White', d:'#43a047'},
@@ -182,28 +219,28 @@ slots:
         {n:'', i:props.colorItem, c:'Red', d:'#fdd835'},
         {n:'', i:props.colorItem, c:'Violet', d:'#e53935'},
         {n:'', i:props.colorItem, c:'Blue', d:'#8e24aa'}]},
-        {label:'Intensity', chips:[
+        {label:props.intensityLabel || 'Intensity', chips:[
         {n:'0', i:props.intensityItem, c:'0'},
         {n:'1', i:props.intensityItem, c:'1'},
         {n:'2', i:props.intensityItem, c:'2'},
         {n:'3', i:props.intensityItem, c:'3'}]},
-        {label:'Cycle', chips:[
-        {n:'Off', i:props.cycleSpeedItem, c:'Off'},
-        {n:'Slow', i:props.cycleSpeedItem, c:'Slow'},
-        {n:'Normal', i:props.cycleSpeedItem, c:'Normal'},
-        {n:'Fast', i:props.cycleSpeedItem, c:'Fast'}]}]},
+        {label:props.cycleLabel || 'Cycle', chips:[
+        {n:props.offLabel || 'Off', i:props.cycleSpeedItem, c:'Off'},
+        {n:props.slowLabel || 'Slow', i:props.cycleSpeedItem, c:'Slow'},
+        {n:props.normalLabel || 'Normal', i:props.cycleSpeedItem, c:'Normal'},
+        {n:props.fastLabel || 'Fast', i:props.cycleSpeedItem, c:'Fast'}]}]},
         {rows:[
-        {label:'Jets 1', jet:true, chips:[
-        {n:'Off', i:props.jets1Item, c:'OFF'},
-        {n:'On', i:props.jets1Item, c:'ON'}]},
-        {label:'Jets 2', jet:true, chips:[
-        {n:'Off', i:props.jets2Item, c:'OFF'},
+        {label:props.jets1Label || 'Jets 1', jet:true, chips:[
+        {n:props.offLabel || 'Off', i:props.jets1Item, c:'OFF'},
+        {n:props.onLabel || 'On', i:props.jets1Item, c:'ON'}]},
+        {label:props.jets2Label || 'Jets 2', jet:true, chips:[
+        {n:props.offLabel || 'Off', i:props.jets2Item, c:'OFF'},
         {n:'1', i:props.jets2Item, c:'ON', si:props.jets2SpeedItem, sc:1},
         {n:'2', i:props.jets2Item, c:'ON', si:props.jets2SpeedItem, sc:2}]}]},
         {rows:[
         {label:'', chips:[
-        {n:'Clean cycle', i:props.cleanCycleItem, t:true},
-        {n:'Summer timer', i:props.summerTimerItem, t:true}]}]}
+        {n:props.cleanCycleLabel || 'Clean cycle', i:props.cleanCycleItem, t:true},
+        {n:props.summerTimerLabel || 'Summer timer', i:props.summerTimerItem, t:true}]}]}
         ]
     slots:
       default:
@@ -316,10 +353,10 @@ slots:
               # w = power in W, k = energy in kWh; NaN shows as '-'
               in: >-
                 =[
-                {n:'Heater', w:Number.parseFloat(items[props.heaterPowerItem].state), k:Number.parseFloat(items[props.heaterEnergyItem].state)},
-                {n:'Pumps', w:Number.parseFloat(items[props.pumpsPowerItem].state), k:Number.parseFloat(items[props.pumpEnergyItem].state)},
-                {n:'Circulation', w:Number.parseFloat(items[props.circPowerItem].state), k:Number.parseFloat(items[props.circEnergyItem].state)},
-                {n:'Total', w:Number.parseFloat(items[props.heaterPowerItem].state) + Number.parseFloat(items[props.pumpsPowerItem].state) + Number.parseFloat(items[props.circPowerItem].state),
+                {n:props.heaterLabel || 'Heater', w:Number.parseFloat(items[props.heaterPowerItem].state), k:Number.parseFloat(items[props.heaterEnergyItem].state)},
+                {n:props.pumpsLabel || 'Pumps', w:Number.parseFloat(items[props.pumpsPowerItem].state), k:Number.parseFloat(items[props.pumpEnergyItem].state)},
+                {n:props.circulationLabel || 'Circulation', w:Number.parseFloat(items[props.circPowerItem].state), k:Number.parseFloat(items[props.circEnergyItem].state)},
+                {n:props.totalLabel || 'Total', w:Number.parseFloat(items[props.heaterPowerItem].state) + Number.parseFloat(items[props.pumpsPowerItem].state) + Number.parseFloat(items[props.circPowerItem].state),
                 k:Number.parseFloat(items[props.heaterEnergyItem].state) + Number.parseFloat(items[props.pumpEnergyItem].state) + Number.parseFloat(items[props.circEnergyItem].state)}
                 ]
             slots:
@@ -349,3 +386,60 @@ slots:
                       content: "=Number.isFinite(loop.meter.k) ? loop.meter.k.toFixed(1) + ' kWh' : '-'"
                       style:
                         font-size: 0.8rem
+  # Trapdoor status, read-only: never add an action here (it moves real hardware)
+  - component: div
+    config:
+      style: *card
+    slots:
+      default:
+      - component: oh-repeater
+        config:
+          fragment: true
+          sourceType: array
+          for: row
+          # Contact items: OPEN = active, CLOSED = inactive, anything else = unknown. e = error chip
+          in: >-
+            =[
+            [{n:props.spaDownLabel || 'Spa down', s:items[props.spaLowItem].state},
+            {n:props.trapdoorOpenLabel || 'Trapdoor open', s:items[props.openStopItem].state},
+            {n:props.trapdoorClosedLabel || 'Trapdoor closed', s:items[props.closedStopItem].state}],
+            [{n:props.upLabel || 'Up', s:items[props.upItem].state},
+            {n:props.downLabel || 'Down', s:items[props.downItem].state},
+            {n:props.pauseLabel || 'Pause', s:items[props.pauseItem].state},
+            {e:true, s:items[props.errorItem].state}]
+            ]
+        slots:
+          default:
+          - component: div
+            config:
+              style:
+                display: flex
+                flex-wrap: wrap
+                justify-content: center
+                gap: 0.4rem
+            slots:
+              default:
+              - component: oh-repeater
+                config:
+                  fragment: true
+                  sourceType: array
+                  for: chip
+                  in: =loop.row
+                slots:
+                  default:
+                  - component: div
+                    config:
+                      content: "=loop.chip.e ? (loop.chip.s === 'OPEN' ? (props.errorLabel || 'Error') : loop.chip.s === 'CLOSED' ? (props.noErrorLabel || 'No error') : (props.errorLabel || 'Error') + ' ?') : (loop.chip.s === 'OPEN' || loop.chip.s === 'CLOSED' ? loop.chip.n : loop.chip.n + ' ?')"
+                      style:
+                        display: flex
+                        align-items: center
+                        justify-content: center
+                        box-sizing: border-box
+                        min-width: 3rem
+                        min-height: 1.6rem
+                        padding: 0 0.35rem
+                        border-radius: 1rem
+                        opacity: "=loop.chip.s === 'CLOSED' ? '0.45' : '1'"
+                        font-weight: "=loop.chip.s === 'OPEN' ? 'bold' : 'normal'"
+                        color: "=loop.chip.e && loop.chip.s === 'OPEN' ? '#ef5350' : 'var(--f7-text-color)'"
+                        background: "=loop.chip.s === 'OPEN' ? (loop.chip.e ? 'rgba(239, 83, 80, 0.2)' : 'rgba(var(--f7-theme-color-rgb), 0.45)') : 'rgba(128, 128, 128, 0.15)'"

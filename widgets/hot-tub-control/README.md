@@ -1,7 +1,8 @@
 # Hot Tub Control
 
 A Main UI widget (uid `hot_tub_control`) to drive a hot tub from openHAB:
-temperature, lights, jets, clean cycle, summer timer, power and energy.
+temperature, lights, jets, clean cycle, summer timer, power and energy,
+and a read-only trapdoor status.
 Built for a Hot Spring Envoy 2014, in a popup or on a phone.
 
 See [`widget.yaml`](widget.yaml) and [`context.md`](context.md).
@@ -16,6 +17,9 @@ See [`widget.yaml`](widget.yaml) and [`context.md`](context.md).
 - **Jets:** Jets 1 off/on. Jets 2 off/1/2.
 - **Modes:** clean cycle, summer timer.
 - **Power:** W and kWh for heater, pumps, circulation pump, and the total.
+- **Trapdoor (read-only):** spa down, trapdoor open, trapdoor closed, then up, down,
+  pause and error. Active chips are highlighted, inactive ones dimmed.
+  Unknown states show `?`. The card sends no command.
 
 ## Prerequisites
 
@@ -52,8 +56,58 @@ plus the suffix below. Change the parameters if your names differ.
 | `Pump_Energy` | Number:Energy | `pumpEnergyItem` |
 | `Circulation_Pump_Energy` | Number:Energy | `circEnergyItem` |
 
+Trapdoor items are all Contact. `OPEN` means active, `CLOSED` means inactive.
+These are the full default names.
+
+| Default item | Meaning | Parameter |
+|---|---|---|
+| `Trapdoor_Spa_Bas` | Spa down | `spaLowItem` |
+| `Trapdoor_Fdc_Ouverture` | Trapdoor open | `openStopItem` |
+| `Trapdoor_Fdc_Fermeture` | Trapdoor closed | `closedStopItem` |
+| `Trapdoor_Marche` | Up | `upItem` |
+| `Trapdoor_Descente` | Down | `downItem` |
+| `Trapdoor_Etat_Pause` | Pause | `pauseItem` |
+| `Trapdoor_Etat_Erreur` | Error | `errorItem` |
+
 `maxWidth` (text, default `40rem`) limits the widget width.
 `Target_Temperature` is a read-only copy of the target and is not used.
+
+## Labels
+
+Every visible word has an optional text prop, in the **Labels (optional)** group.
+An empty prop shows the English default. Only the display changes: commands and
+state checks stay the same.
+
+| Prop | English default |
+|---|---|
+| `lightLabel` | Light |
+| `colorLabel` | Color |
+| `intensityLabel` | Intensity |
+| `cycleLabel` | Cycle |
+| `offLabel` | Off |
+| `onLabel` | On |
+| `slowLabel` | Slow |
+| `normalLabel` | Normal |
+| `fastLabel` | Fast |
+| `jets1Label` | Jets 1 |
+| `jets2Label` | Jets 2 |
+| `cleanCycleLabel` | Clean cycle |
+| `summerTimerLabel` | Summer timer |
+| `heatingLabel` | Heating |
+| `heaterIdleLabel` | Heater idle |
+| `outletLabel` | Outlet |
+| `heaterLabel` | Heater |
+| `pumpsLabel` | Pumps |
+| `circulationLabel` | Circulation |
+| `totalLabel` | Total |
+| `spaDownLabel` | Spa down |
+| `trapdoorOpenLabel` | Trapdoor open |
+| `trapdoorClosedLabel` | Trapdoor closed |
+| `upLabel` | Up |
+| `downLabel` | Down |
+| `pauseLabel` | Pause |
+| `errorLabel` | Error |
+| `noErrorLabel` | No error |
 
 ## Install
 
@@ -99,6 +153,11 @@ Requests, in order:
    then heating state and outlet temperature. Add a water-jet icon to each pump.
 6. Three arc colors: blue from 26 to 34 excluded, green from 34 to 39 excluded,
    red from 39.
+7. Add a trapdoor status at the very bottom: spa down and end stops, up, down,
+   running, and the error.
+8. Rename the end stop chips to "Trapdoor open" and "Trapdoor closed", and make
+   every label translatable.
+9. Drive "Up" from the `marche` signal, remove "Running", and add "Pause".
 
 House rules applied: plain `div`s rather than `f7-*` layout blocks, inline
 styles, flexbox, no absolute positioning. The text over the gauge uses a CSS
@@ -159,3 +218,5 @@ Not confirmed at the tub:
 - Intensity, color cycle speed, clean cycle, summer timer.
 - The target `−` / `+` buttons.
 - The green and red arc colors: checked by evaluating the expression only.
+- The trapdoor card: not checked against real trapdoor movement. Its
+  expressions were evaluated with mock items only.
