@@ -1,0 +1,295 @@
+uid: diagral_alarm_cell
+tags: []
+props:
+  parameterGroups:
+  - name: control
+    label: Batch Control (required)
+  - name: zone1
+    label: Zone 1
+  - name: zone2
+    label: Zone 2 (optional)
+  - name: zone3
+    label: Zone 3 (optional)
+  - name: zone4
+    label: Zone 4 (optional)
+  - name: status
+    label: Status (optional)
+  - name: popup
+    label: Popup
+  parameters:
+  - name: activateGroupsItem
+    label: Activate Groups Item
+    type: TEXT
+    context: item
+    description: String item linked to the alarm-system Thing's activate-groups channel. Passed on to the controller opened on click.
+    required: true
+    groupName: control
+  - name: disableGroupsItem
+    label: Disable Groups Item
+    type: TEXT
+    context: item
+    description: String item linked to the alarm-system Thing's disable-groups channel. Passed on to the controller opened on click.
+    required: true
+    groupName: control
+  - name: allowDisarm
+    label: Disarm alarm
+    type: BOOLEAN
+    description: Passed on to the controller opened on click. When off (default), that controller never sends a disarm command, so the popup can only arm the alarm.
+    required: false
+    defaultValue: false
+    groupName: control
+  - name: zone1Item
+    label: Zone 1 Item
+    type: TEXT
+    context: item
+    description: Switch item linked to this zone's active channel.
+    required: true
+    groupName: zone1
+  - name: zone1GroupId
+    label: Zone 1 Group ID
+    type: INTEGER
+    description: Numeric Diagral group ID for this zone (the group Thing's own ID, not the zone slot number).
+    required: true
+    groupName: zone1
+  - name: zone1Label
+    label: Zone 1 Label
+    type: TEXT
+    required: false
+    defaultValue: Zone 1
+    groupName: zone1
+  - name: zone1Icon
+    label: Zone 1 Icon
+    type: TEXT
+    context: icon
+    required: false
+    defaultValue: f7:house_fill
+    groupName: zone1
+  - name: zone2Item
+    label: Zone 2 Item
+    type: TEXT
+    context: item
+    description: Switch item linked to this zone's active channel. Leave empty to skip.
+    required: false
+    groupName: zone2
+  - name: zone2GroupId
+    label: Zone 2 Group ID
+    type: INTEGER
+    description: Numeric Diagral group ID for this zone (the group Thing's own ID, not the zone slot number). Required if Zone 2 Item is set.
+    required: false
+    groupName: zone2
+  - name: zone2Label
+    label: Zone 2 Label
+    type: TEXT
+    required: false
+    defaultValue: Zone 2
+    groupName: zone2
+  - name: zone2Icon
+    label: Zone 2 Icon
+    type: TEXT
+    context: icon
+    required: false
+    defaultValue: f7:bed_double_fill
+    groupName: zone2
+  - name: zone3Item
+    label: Zone 3 Item
+    type: TEXT
+    context: item
+    description: Switch item linked to this zone's active channel. Leave empty to skip.
+    required: false
+    groupName: zone3
+  - name: zone3GroupId
+    label: Zone 3 Group ID
+    type: INTEGER
+    description: Numeric Diagral group ID for this zone (the group Thing's own ID, not the zone slot number). Required if Zone 3 Item is set.
+    required: false
+    groupName: zone3
+  - name: zone3Label
+    label: Zone 3 Label
+    type: TEXT
+    required: false
+    defaultValue: Zone 3
+    groupName: zone3
+  - name: zone3Icon
+    label: Zone 3 Icon
+    type: TEXT
+    context: icon
+    required: false
+    defaultValue: f7:building_2_fill
+    groupName: zone3
+  - name: zone4Item
+    label: Zone 4 Item
+    type: TEXT
+    context: item
+    description: Switch item linked to this zone's active channel. Leave empty to skip.
+    required: false
+    groupName: zone4
+  - name: zone4GroupId
+    label: Zone 4 Group ID
+    type: INTEGER
+    description: Numeric Diagral group ID for this zone (the group Thing's own ID, not the zone slot number). Required if Zone 4 Item is set.
+    required: false
+    groupName: zone4
+  - name: zone4Label
+    label: Zone 4 Label
+    type: TEXT
+    required: false
+    defaultValue: Zone 4
+    groupName: zone4
+  - name: zone4Icon
+    label: Zone 4 Icon
+    type: TEXT
+    context: icon
+    required: false
+    defaultValue: f7:car_fill
+    groupName: zone4
+  - name: armedStatusItem
+    label: Armed Status Item (optional)
+    type: TEXT
+    context: item
+    description: String item linked to armed-status. Passed on to the controller; not used by this cell.
+    required: false
+    groupName: status
+  - name: modalType
+    label: Open As
+    type: TEXT
+    description: How the controller is displayed on click, centered (popup) or from the bottom (sheet).
+    required: false
+    defaultValue: popup
+    options:
+    - value: popup
+      label: Popup
+    - value: sheet
+      label: Sheet
+    groupName: popup
+  - name: modalWidget
+    label: Extended Widget
+    type: TEXT
+    context: widget
+    description: Widget opened when the cell is clicked. It receives all the item/zone parameters of this cell. Defaults to the Diagral alarm controller.
+    required: false
+    defaultValue: widget:diagral_alarm_controller
+    groupName: popup
+component: div
+config:
+  style:
+    height: 120px
+    margin: 10px 5px
+    box-sizing: border-box
+    position: relative
+    overflow: hidden
+    user-select: none
+    font-size: 16px
+    background: 'var(--f7-card-bg-color, #ffffff)'
+    border-radius: var(--f7-card-border-radius, 8px)
+    box-shadow: '0px 5px 10px #00000026'
+slots:
+  default:
+  - component: oh-link
+    config:
+      style:
+        display: flex
+        flex-direction: column
+        justify-content: space-between
+        align-items: stretch
+        width: 100%
+        height: 100%
+        box-sizing: border-box
+        padding: 0.5rem 0.6rem
+        gap: 0.3rem
+        opacity: '1'
+        text-decoration: none
+        color: inherit
+      action: =props.modalType || 'popup'
+      actionModal: =props.modalWidget || 'widget:diagral_alarm_controller'
+      actionModalConfig:
+        activateGroupsItem: =props.activateGroupsItem
+        disableGroupsItem: =props.disableGroupsItem
+        allowDisarm: =props.allowDisarm
+        armedStatusItem: =props.armedStatusItem
+        zone1Item: =props.zone1Item
+        zone1GroupId: =props.zone1GroupId
+        zone1Label: =props.zone1Label
+        zone1Icon: =props.zone1Icon
+        zone2Item: =props.zone2Item
+        zone2GroupId: =props.zone2GroupId
+        zone2Label: =props.zone2Label
+        zone2Icon: =props.zone2Icon
+        zone3Item: =props.zone3Item
+        zone3GroupId: =props.zone3GroupId
+        zone3Label: =props.zone3Label
+        zone3Icon: =props.zone3Icon
+        zone4Item: =props.zone4Item
+        zone4GroupId: =props.zone4GroupId
+        zone4Label: =props.zone4Label
+        zone4Icon: =props.zone4Icon
+    slots:
+      default:
+      - component: div
+        config:
+          style:
+            display: flex
+            align-items: center
+            justify-content: center
+            flex: 1 1 0
+            min-height: '0'
+        slots:
+          default:
+          - component: oh-icon
+            config:
+              icon: f7:shield_lefthalf_fill
+              style:
+                flex: none
+                font-size: 2.2rem
+                color: =((props.zone1Item&&items[props.zone1Item]&&items[props.zone1Item].state==='ON')||(props.zone2Item&&items[props.zone2Item]&&items[props.zone2Item].state==='ON')||(props.zone3Item&&items[props.zone3Item]&&items[props.zone3Item].state==='ON')||(props.zone4Item&&items[props.zone4Item]&&items[props.zone4Item].state==='ON'))?'#e53935':'#43a047'
+      - component: div
+        config:
+          style:
+            display: flex
+            gap: 0.3rem
+            flex: none
+            width: 100%
+        slots:
+          default:
+          - component: oh-repeater
+            config:
+              for: zone
+              fragment: true
+              in: =[props.zone1Item?{activeItem:props.zone1Item,label:props.zone1Label||'Zone 1',icon:props.zone1Icon||'f7:circle_fill'}:null,props.zone2Item?{activeItem:props.zone2Item,label:props.zone2Label||'Zone 2',icon:props.zone2Icon||'f7:circle_fill'}:null,props.zone3Item?{activeItem:props.zone3Item,label:props.zone3Label||'Zone 3',icon:props.zone3Icon||'f7:circle_fill'}:null,props.zone4Item?{activeItem:props.zone4Item,label:props.zone4Label||'Zone 4',icon:props.zone4Icon||'f7:circle_fill'}:null].filter(z=>z!==null)
+            slots:
+              default:
+              - component: div
+                config:
+                  style:
+                    flex: 1 1 0
+                    min-width: '0'
+                    box-sizing: border-box
+                    display: flex
+                    flex-direction: column
+                    align-items: center
+                    gap: 0.1rem
+                    padding: 0.25rem 0.15rem
+                    border-radius: 0.5rem
+                    background: =items[loop.zone.activeItem]&&items[loop.zone.activeItem].state==='ON'?'#e53935':'#43a047'
+                    color: '#ffffff'
+                slots:
+                  default:
+                  - component: oh-icon
+                    config:
+                      icon: =loop.zone.icon
+                      style:
+                        flex: none
+                        font-size: 1.1rem
+                        color: '#ffffff'
+                  - component: div
+                    config:
+                      content: =loop.zone.label
+                      style:
+                        flex: none
+                        max-width: 100%
+                        font-size: 0.6rem
+                        line-height: '1.1'
+                        text-align: center
+                        overflow: hidden
+                        text-overflow: ellipsis
+                        white-space: nowrap
+                        color: '#ffffff'
