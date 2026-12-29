@@ -1,0 +1,129 @@
+uid: overview
+tags: []
+props:
+  parameters: []
+  parameterGroups: []
+component: oh-layout-page
+config:
+  label: <PAGE_LABEL>
+  layoutType: responsive
+slots:
+  default:
+  - component: oh-block
+    config:
+      title: <BLOCK_QUICK_ACCESS>
+    slots:
+      default:
+      - component: oh-grid-cells
+        config: {}
+        slots:
+          default:
+          - component: widget:Label-Cell-Background
+            config:
+              desc: <HOUSE_LABEL>
+              imagepath: /static/images/house.jpg
+              targetItem: <HOUSE_ITEM>
+          - component: widget:Label-Cell-Background
+            config:
+              desc: <GARDEN_LABEL>
+              imagepath: /static/images/garden.jpg
+              targetItem: <GARDEN_ITEM>
+          - component: widget:Label-Cell-Background
+            config:
+              desc: <CAR_LABEL>
+              imagepath: /static/images/tesla_model_3.png
+              targetItem: <CAR_ITEM>
+              imageFit: contain
+              overlay: 0.01
+          - component: widget:Label-Cell-Stream
+            config:
+              desc: <CCTV_LABEL>
+              streamUrl: <CCTV_STREAM_URL>
+              actionPage: page:video_control_center_page
+  - component: oh-block
+    config:
+      title: <BLOCK_NOW>
+    slots:
+      default:
+      - component: oh-grid-cells
+        config: {}
+        slots:
+          default:
+          - component: widget:tempo_widget
+            config:
+              todayItem: <TEMPO_TODAY_ITEM>
+              tomorrowItem: <TEMPO_TOMORROW_ITEM>
+              timestampItem: <TEMPO_UPDATE_ITEM>
+              todayLabel: <TEMPO_TODAY_LABEL>
+              tomorrowLabel: <TEMPO_TOMORROW_LABEL>
+          - component: widget:navimow_mower_compact
+            config:
+              activityItem: <MOWER_ACTIVITY_ITEM>
+              batteryItem: <MOWER_BATTERY_ITEM>
+              modelItem: <MOWER_MODEL_ITEM>
+              controlItem: <MOWER_CONTROL_ITEM>
+          - component: widget:diagral_alarm_cell
+            config:
+              activateGroupsItem: <ALARM_ACTIVATE_ITEM>
+              disableGroupsItem: <ALARM_DISABLE_ITEM>
+              allowDisarm: false
+              armedStatusItem: <ALARM_STATUS_ITEM>
+              zone1Item: <ALARM_ZONE1_ITEM>
+              zone1GroupId: 3
+              zone1Label: <ALARM_ZONE1_LABEL>
+              zone2Item: <ALARM_ZONE2_ITEM>
+              zone2GroupId: 1
+              zone2Label: <ALARM_ZONE2_LABEL>
+              zone3Item: <ALARM_ZONE3_ITEM>
+              zone3GroupId: 2
+              zone3Label: <ALARM_ZONE3_LABEL>
+          - component: widget:openweathermap_cell
+            config: {}
+  - component: oh-block
+    config:
+      title: <BLOCK_TEMPERATURES>
+    slots:
+      default:
+      - component: oh-grid-cells
+        config: {}
+        slots:
+          default:
+          - component: oh-label-cell
+            config:
+              action: group
+              actionGroupPopupItem: <WEATHER_GROUP_ITEM>
+              expandable: false
+              icon: sun_clouds
+              item: <OUTDOOR_TEMP_ITEM>
+              title: <OUTDOOR_TEMP_LABEL>
+              trendItem: <OUTDOOR_TEMP_ITEM>
+              trendGradient:
+              - orange
+              - lightblue
+              trendGradientDirection: top
+          - component: oh-label-cell
+            config:
+              action: popup
+              actionModal: widget:swimming_pool_manager
+              expandable: false
+              icon: swimming-pool
+              item: <POOL_TEMP_ITEM>
+              title: <POOL_LABEL>
+              trendItem: <POOL_TEMP_ITEM>
+              trendGradient:
+              - orange
+              - lightblue
+              trendGradientDirection: top
+          - component: oh-label-cell
+            config:
+              action: popup
+              actionModal: page:page_spa
+              expandable: false
+              icon: spa_fun_default.png
+              item: <SPA_TEMP_ITEM>
+              title: <SPA_LABEL>
+              trendItem: <SPA_TEMP_ITEM>
+              trendGradient:
+              - orange
+              - lightblue
+              trendGradientDirection: top
