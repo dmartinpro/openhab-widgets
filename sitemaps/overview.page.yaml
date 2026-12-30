@@ -11,7 +11,7 @@ slots:
   default:
   - component: oh-block
     config:
-      title: <BLOCK_QUICK_ACCESS>
+      title: <BLOCK_ZONES>
     slots:
       default:
       - component: oh-grid-cells
@@ -28,40 +28,20 @@ slots:
               desc: <GARDEN_LABEL>
               imagepath: /static/images/garden.jpg
               targetItem: <GARDEN_ITEM>
-          - component: widget:Label-Cell-Background
-            config:
-              desc: <CAR_LABEL>
-              imagepath: /static/images/tesla_model_3.png
-              targetItem: <CAR_ITEM>
-              imageFit: contain
-              overlay: 0.01
-          - component: widget:Label-Cell-Stream
-            config:
-              desc: <CCTV_LABEL>
-              streamUrl: <CCTV_STREAM_URL>
-              actionPage: page:video_control_center_page
   - component: oh-block
     config:
-      title: <BLOCK_NOW>
+      title: <BLOCK_SECURITY>
     slots:
       default:
       - component: oh-grid-cells
         config: {}
         slots:
           default:
-          - component: widget:tempo_widget
+          - component: widget:Label-Cell-Stream
             config:
-              todayItem: <TEMPO_TODAY_ITEM>
-              tomorrowItem: <TEMPO_TOMORROW_ITEM>
-              timestampItem: <TEMPO_UPDATE_ITEM>
-              todayLabel: <TEMPO_TODAY_LABEL>
-              tomorrowLabel: <TEMPO_TOMORROW_LABEL>
-          - component: widget:navimow_mower_compact
-            config:
-              activityItem: <MOWER_ACTIVITY_ITEM>
-              batteryItem: <MOWER_BATTERY_ITEM>
-              modelItem: <MOWER_MODEL_ITEM>
-              controlItem: <MOWER_CONTROL_ITEM>
+              desc: <CCTV_LABEL>
+              streamUrl: <CCTV_STREAM_URL>
+              actionPage: page:video_control_center_page
           - component: widget:diagral_alarm_cell
             config:
               activateGroupsItem: <ALARM_ACTIVATE_ITEM>
@@ -77,30 +57,17 @@ slots:
               zone3Item: <ALARM_ZONE3_ITEM>
               zone3GroupId: 2
               zone3Label: <ALARM_ZONE3_LABEL>
-          - component: widget:openweathermap_cell
-            config: {}
   - component: oh-block
     config:
-      title: <BLOCK_TEMPERATURES>
+      title: <BLOCK_CHILL>
     slots:
       default:
       - component: oh-grid-cells
         config: {}
         slots:
           default:
-          - component: oh-label-cell
-            config:
-              action: group
-              actionGroupPopupItem: <WEATHER_GROUP_ITEM>
-              expandable: false
-              icon: sun_clouds
-              item: <OUTDOOR_TEMP_ITEM>
-              title: <OUTDOOR_TEMP_LABEL>
-              trendItem: <OUTDOOR_TEMP_ITEM>
-              trendGradient:
-              - orange
-              - lightblue
-              trendGradientDirection: top
+          - component: widget:openweathermap_cell
+            config: {}
           - component: oh-label-cell
             config:
               action: popup
@@ -127,3 +94,29 @@ slots:
               - orange
               - lightblue
               trendGradientDirection: top
+  - component: oh-block
+    config:
+      title: <BLOCK_MISC>
+    slots:
+      default:
+      - component: oh-grid-cells
+        config: {}
+        slots:
+          default:
+          - component: widget:tempo_widget
+            config:
+              todayItem: <TEMPO_TODAY_ITEM>
+              tomorrowItem: <TEMPO_TOMORROW_ITEM>
+              timestampItem: <TEMPO_UPDATE_ITEM>
+              todayLabel: <TEMPO_TODAY_LABEL>
+              tomorrowLabel: <TEMPO_TOMORROW_LABEL>
+              blueLabel: <TEMPO_BLUE_LABEL>
+              whiteLabel: <TEMPO_WHITE_LABEL>
+              redLabel: <TEMPO_RED_LABEL>
+              naLabel: <TEMPO_NA_LABEL>
+          - component: widget:navimow_mower_compact
+            config:
+              activityItem: <MOWER_ACTIVITY_ITEM>
+              batteryItem: <MOWER_BATTERY_ITEM>
+              modelItem: <MOWER_MODEL_ITEM>
+              controlItem: <MOWER_CONTROL_ITEM>
