@@ -24,7 +24,7 @@ props:
   - {name: spaLowItem, label: Trapdoor spa down, type: TEXT, context: item, defaultValue: Trapdoor_Spa_Bas}
   - {name: openStopItem, label: Trapdoor open stop, type: TEXT, context: item, defaultValue: Trapdoor_Fdc_Ouverture}
   - {name: closedStopItem, label: Trapdoor closed stop, type: TEXT, context: item, defaultValue: Trapdoor_Fdc_Fermeture}
-  - {name: upItem, label: Trapdoor up, type: TEXT, context: item, defaultValue: Trapdoor_Marche}
+  - {name: upItem, label: Trapdoor up, type: TEXT, context: item, defaultValue: Trapdoor_Montee}
   - {name: downItem, label: Trapdoor down, type: TEXT, context: item, defaultValue: Trapdoor_Descente}
   - {name: pauseItem, label: Trapdoor pause, type: TEXT, context: item, defaultValue: Trapdoor_Etat_Pause}
   - {name: errorItem, label: Trapdoor error, type: TEXT, context: item, defaultValue: Trapdoor_Etat_Erreur}
@@ -71,182 +71,259 @@ config:
     box-sizing: border-box
 slots:
   default:
-  # Temperature
+  # Row 1: temperature and trapdoor status
   - component: div
     config:
       style: &card
         display: flex
         flex-wrap: wrap
-        justify-content: center
+        justify-content: space-between
         align-items: center
         gap: 0.5rem
-        padding: 0.3rem
+        padding: 0.4rem
         background: 'var(--f7-card-bg-color, #ffffff)'
         border-radius: var(--f7-card-border-radius, 8px)
         box-shadow: '0px 5px 10px #00000026'
     slots:
       default:
-      # Gauge: 240 degree arc, 26 to 40 °C; red mark = setpoint. SVG and text share one grid cell.
+      # no wrap: the pictogram column stays right of the gauge on a phone
       - component: div
         config:
           style:
-            display: grid
+            display: flex
+            align-items: center
+            justify-content: center
+            gap: 3rem
             width: 100%
-            max-width: 16rem
         slots:
           default:
-          - component: svg
-            config:
-              viewBox: 0 0 200 156
-              width: 100%
-              style:
-                grid-column: '1'
-                grid-row: '1'
-            slots:
-              default:
-              - component: path
-                config:
-                  d: &arc M 23.8 144 A 88 88 0 1 1 176.2 144
-                  fill: none
-                  stroke: rgba(128, 128, 128, 0.25)
-                  stroke-width: 12
-                  stroke-linecap: round
-              - component: path
-                config:
-                  d: *arc
-                  fill: none
-                  # blue below 34 °C, green from 34, red from 39
-                  stroke: "=Number.parseFloat(items[props.currentTempItem].state) >= 39 ? '#ef5350' : Number.parseFloat(items[props.currentTempItem].state) >= 34 ? '#66bb6a' : '#4dd0e1'"
-                  stroke-width: 12
-                  stroke-linecap: round
-                  pathLength: 100
-                  stroke-dasharray: "=(Number.isFinite(Number.parseFloat(items[props.currentTempItem].state)) ? Math.min(100, Math.max(0, (Number.parseFloat(items[props.currentTempItem].state) - 26) / 14 * 100)) : 0) + ' 200'"
-              # white halo keeps the red mark visible on the red arc
-              - component: line
-                config:
-                  x1: 100
-                  y1: 2
-                  x2: 100
-                  y2: 22
-                  stroke: white
-                  stroke-width: 7
-                  stroke-linecap: round
-                  transform: &targetAngle "='rotate(' + (-120 + 240 * (Number.isFinite(Number.parseFloat(items[props.setpointItem].state)) ? Math.min(1, Math.max(0, (Number.parseFloat(items[props.setpointItem].state) - 26) / 14)) : 0)) + ' 100 100)'"
-              - component: line
-                config:
-                  x1: 100
-                  y1: 2
-                  x2: 100
-                  y2: 22
-                  stroke: red
-                  stroke-width: 3.5
-                  stroke-linecap: round
-                  transform: *targetAngle
+          # Temperature
           - component: div
             config:
               style:
-                grid-column: '1'
-                grid-row: '1'
                 display: flex
                 flex-direction: column
                 align-items: center
-                align-self: end
-                justify-self: center
-                margin-bottom: 1.2rem
+                flex: 0 1 12rem
+                min-width: '0'
             slots:
               default:
-              - component: div
-                config:
-                  content: =items[props.currentTempItem].displayState || items[props.currentTempItem].state
-                  style:
-                    font-size: 3rem
-                    font-weight: bold
-                    line-height: '1.1'
+              # Gauge: 240 degree arc, 26 to 40 °C; red mark = setpoint. SVG and text share one grid cell.
               - component: div
                 config:
                   style:
-                    display: flex
-                    align-items: center
-                    gap: 0.5rem
+                    display: grid
+                    width: 100%
+                    max-width: 12rem
                 slots:
                   default:
-                  - component: oh-link
+                  - component: svg
                     config:
-                      iconF7: minus_circle_fill
-                      iconSize: 32
+                      viewBox: 0 0 200 156
+                      width: 100%
                       style:
-                        opacity: '1'
-                      action: command
-                      actionItem: =props.setpointItem
-                      actionCommand: =Math.max(26.5, Number.parseFloat(items[props.setpointItem].state) - 0.5) + ' °C'
+                        grid-column: '1'
+                        grid-row: '1'
+                    slots:
+                      default:
+                      - component: path
+                        config:
+                          d: &arc M 23.8 144 A 88 88 0 1 1 176.2 144
+                          fill: none
+                          stroke: rgba(128, 128, 128, 0.25)
+                          stroke-width: 12
+                          stroke-linecap: round
+                      - component: path
+                        config:
+                          d: *arc
+                          fill: none
+                          # blue below 34 °C, green from 34, red from 39
+                          stroke: "=Number.parseFloat(items[props.currentTempItem].state) >= 39 ? '#ef5350' : Number.parseFloat(items[props.currentTempItem].state) >= 34 ? '#66bb6a' : '#4dd0e1'"
+                          stroke-width: 12
+                          stroke-linecap: round
+                          pathLength: 100
+                          stroke-dasharray: "=(Number.isFinite(Number.parseFloat(items[props.currentTempItem].state)) ? Math.min(100, Math.max(0, (Number.parseFloat(items[props.currentTempItem].state) - 26) / 14 * 100)) : 0) + ' 200'"
+                      # white halo keeps the red mark visible on the red arc
+                      - component: line
+                        config:
+                          x1: 100
+                          y1: 2
+                          x2: 100
+                          y2: 22
+                          stroke: white
+                          stroke-width: 7
+                          stroke-linecap: round
+                          transform: &targetAngle "='rotate(' + (-120 + 240 * (Number.isFinite(Number.parseFloat(items[props.setpointItem].state)) ? Math.min(1, Math.max(0, (Number.parseFloat(items[props.setpointItem].state) - 26) / 14)) : 0)) + ' 100 100)'"
+                      - component: line
+                        config:
+                          x1: 100
+                          y1: 2
+                          x2: 100
+                          y2: 22
+                          stroke: red
+                          stroke-width: 3.5
+                          stroke-linecap: round
+                          transform: *targetAngle
                   - component: div
                     config:
-                      content: =items[props.setpointItem].displayState || items[props.setpointItem].state
                       style:
-                        font-size: 1.1rem
-                  - component: oh-link
+                        grid-column: '1'
+                        grid-row: '1'
+                        display: flex
+                        flex-direction: column
+                        align-items: center
+                        align-self: end
+                        justify-self: center
+                        margin-bottom: 0.5rem
+                    slots:
+                      default:
+                      - component: div
+                        config:
+                          content: =items[props.currentTempItem].displayState || items[props.currentTempItem].state
+                          style:
+                            font-size: 2.2rem
+                            margin-bottom: 1.1rem
+                            font-weight: bold
+                            line-height: '1.1'
+                      - component: div
+                        config:
+                          style:
+                            display: flex
+                            align-items: center
+                            gap: 0.4rem
+                        slots:
+                          default:
+                          - component: oh-link
+                            config:
+                              iconF7: minus_circle_fill
+                              iconSize: 28
+                              style:
+                                opacity: '1'
+                              action: command
+                              actionItem: =props.setpointItem
+                              actionCommand: =Math.max(26.5, Number.parseFloat(items[props.setpointItem].state) - 0.5) + ' °C'
+                          - component: div
+                            config:
+                              content: =items[props.setpointItem].displayState || items[props.setpointItem].state
+                          - component: oh-link
+                            config:
+                              iconF7: plus_circle_fill
+                              iconSize: 28
+                              style:
+                                opacity: '1'
+                              action: command
+                              actionItem: =props.setpointItem
+                              actionCommand: =Math.min(40, Number.parseFloat(items[props.setpointItem].state) + 0.5) + ' °C'
+              - component: div
+                config:
+                  content: "=(Number.parseFloat(items[props.heaterPowerItem].state) > 50 ? '🔥 ' + (props.heatingLabel || 'Heating') : (props.heaterIdleLabel || 'Heater idle')) + ' · ' + (props.outletLabel || 'Outlet') + ' ' + (items[props.outletTempItem].displayState || items[props.outletTempItem].state)"
+                  style:
+                    color: "=Number.parseFloat(items[props.heaterPowerItem].state) > 50 ? '#e65100' : 'var(--f7-text-color)'"
+                    font-size: 0.75rem
+                    text-align: center
+                    # may overflow the 12rem column into the gap, never wraps
+                    white-space: nowrap
+          # Trapdoor status, read-only: never add an action here (it moves real hardware)
+          - component: div
+            config:
+              style:
+                display: flex
+                flex-direction: column
+                flex-shrink: 0
+            slots:
+              default:
+              - component: oh-repeater
+                config:
+                  fragment: true
+                  sourceType: array
+                  for: picto
+                  # Contact items: OPEN = active, CLOSED = inactive, anything else = unknown.
+                  # t = tooltip, d = SVG path ('' shows '?'), b = blink, h = highlight, dim, c = color
+                  in: >-
+                    =[
+                    items[props.closedStopItem].state === 'OPEN' && items[props.openStopItem].state !== 'OPEN' ? {t:props.trapdoorClosedLabel || 'Trapdoor closed', d:'M4 13 V20 H20 V13 M3 10 H21'}
+                    : items[props.openStopItem].state === 'OPEN' && items[props.closedStopItem].state !== 'OPEN' ? {t:props.trapdoorOpenLabel || 'Trapdoor open', d:'M4 13 V20 H20 V13 M4 11 L11 2'}
+                    : items[props.openStopItem].state === 'CLOSED' && items[props.closedStopItem].state === 'CLOSED' ? {t:(props.trapdoorOpenLabel || 'Trapdoor open') + ' ✗ · ' + (props.trapdoorClosedLabel || 'Trapdoor closed') + ' ✗', d:'M4 13 V20 H20 V13 M4 11 L20 5'}
+                    : {t:(props.trapdoorOpenLabel || 'Trapdoor open') + ' / ' + (props.trapdoorClosedLabel || 'Trapdoor closed') + ' ?', d:''},
+                    items[props.spaLowItem].state === 'OPEN' ? {t:props.spaDownLabel || 'Spa down', d:'M2 3 H22 M8 10 V6 M12 10 V6 M16 10 V6 M4 13 H20 L18 21 H6 Z'}
+                    : items[props.spaLowItem].state === 'CLOSED' ? {t:(props.spaDownLabel || 'Spa down') + ' ✗', d:'M8 8 V4 M12 8 V4 M16 8 V4 M4 11 H20 L18 18 H6 Z M2 21 H22'}
+                    : {t:(props.spaDownLabel || 'Spa down') + ' ?', d:''},
+                    items[props.upItem].state === 'OPEN' && items[props.downItem].state !== 'OPEN' ? {t:props.upLabel || 'Up', d:'M12 21 V3 M5 10 L12 3 L19 10', b:true}
+                    : items[props.downItem].state === 'OPEN' && items[props.upItem].state !== 'OPEN' ? {t:props.downLabel || 'Down', d:'M12 3 V21 M5 14 L12 21 L19 14', b:true}
+                    : items[props.upItem].state === 'CLOSED' && items[props.downItem].state === 'CLOSED' ? {t:(props.upLabel || 'Up') + ' ✗ · ' + (props.downLabel || 'Down') + ' ✗', d:'M7 9 L12 4 L17 9 M7 15 L12 20 L17 15', dim:true}
+                    : {t:(props.upLabel || 'Up') + ' / ' + (props.downLabel || 'Down') + ' ?', d:''},
+                    items[props.pauseItem].state === 'OPEN' ? {t:props.pauseLabel || 'Pause', d:'M9 5 V19 M15 5 V19', h:true}
+                    : items[props.pauseItem].state === 'CLOSED' ? {t:(props.pauseLabel || 'Pause') + ' ✗', d:'M9 5 V19 M15 5 V19', dim:true}
+                    : {t:(props.pauseLabel || 'Pause') + ' ?', d:''},
+                    items[props.errorItem].state === 'OPEN' ? {t:props.errorLabel || 'Error', d:'M12 3 L22 21 H2 Z M12 10 V14 M12 17.5 V18', c:'#ef5350'}
+                    : items[props.errorItem].state === 'CLOSED' ? {t:props.noErrorLabel || 'No error', d:'M4 13 L10 18 L20 6'}
+                    : {t:(props.errorLabel || 'Error') + ' ?', d:''}
+                    ]
+                slots:
+                  default:
+                  - component: div
                     config:
-                      iconF7: plus_circle_fill
-                      iconSize: 32
+                      title: =loop.picto.t
                       style:
-                        opacity: '1'
-                      action: command
-                      actionItem: =props.setpointItem
-                      actionCommand: =Math.min(40, Number.parseFloat(items[props.setpointItem].state) + 0.5) + ' °C'
-      - component: div
-        config:
-          content: "=(Number.parseFloat(items[props.heaterPowerItem].state) > 50 ? '🔥 ' + (props.heatingLabel || 'Heating') : (props.heaterIdleLabel || 'Heater idle')) + ' · ' + (props.outletLabel || 'Outlet') + ' ' + (items[props.outletTempItem].displayState || items[props.outletTempItem].state)"
-          style:
-            color: "=Number.parseFloat(items[props.heaterPowerItem].state) > 50 ? '#e65100' : 'var(--f7-text-color)'"
-            width: 100%
-            text-align: center
-  # Lights, jets and modes: one chip template
-  - component: oh-repeater
+                        display: flex
+                        align-items: center
+                        justify-content: center
+                        width: 2rem
+                        height: 1.85rem
+                        border-radius: 0.5rem
+                        font-weight: bold
+                        color: "=loop.picto.c || 'var(--f7-text-color)'"
+                        opacity: "=loop.picto.dim ? '0.35' : '1'"
+                        background: "=loop.picto.h ? 'rgba(var(--f7-theme-color-rgb), 0.45)' : 'transparent'"
+                    slots:
+                      default:
+                      - component: svg
+                        config:
+                          viewBox: 0 0 24 24
+                          fill: none
+                          stroke: currentColor
+                          stroke-width: 2.5
+                          stroke-linecap: round
+                          stroke-linejoin: round
+                          style:
+                            width: 1.6rem
+                            height: 1.6rem
+                            display: "=loop.picto.d ? 'block' : 'none'"
+                        slots:
+                          default:
+                          - component: path
+                            config:
+                              d: =loop.picto.d
+                            slots:
+                              default:
+                              # inline styles cannot define keyframes, hence SMIL
+                              - component: animate
+                                config:
+                                  attributeName: opacity
+                                  values: "=loop.picto.b ? '1;0' : '1;1'"
+                                  calcMode: discrete
+                                  dur: 1s
+                                  repeatCount: indefinite
+                      - component: div
+                        config:
+                          content: '?'
+                          style:
+                            display: "=loop.picto.d ? 'none' : 'block'"
+  # Row 2: controls
+  - component: div
     config:
-      fragment: true
-      sourceType: array
-      for: card
-      # i = item, c = command, d = square color (colors are shifted by one: c differs from d, see context.md), t = toggle, si/sc = speed item/command, jet = water-jet icon
-      in: >-
-        =[
-        {rows:[
-        {label:'', chips:[{n:props.lightLabel || 'Light', i:props.lightsItem, t:true}]},
-        {label:props.colorLabel || 'Color', chips:[
-        {n:'', i:props.colorItem, c:'Cyan', d:'#1e88e5'},
-        {n:'', i:props.colorItem, c:'Green', d:'#00bcd4'},
-        {n:'', i:props.colorItem, c:'White', d:'#43a047'},
-        {n:'', i:props.colorItem, c:'Yellow', d:'#ffffff'},
-        {n:'', i:props.colorItem, c:'Red', d:'#fdd835'},
-        {n:'', i:props.colorItem, c:'Violet', d:'#e53935'},
-        {n:'', i:props.colorItem, c:'Blue', d:'#8e24aa'}]},
-        {label:props.intensityLabel || 'Intensity', chips:[
-        {n:'0', i:props.intensityItem, c:'0'},
-        {n:'1', i:props.intensityItem, c:'1'},
-        {n:'2', i:props.intensityItem, c:'2'},
-        {n:'3', i:props.intensityItem, c:'3'}]},
-        {label:props.cycleLabel || 'Cycle', chips:[
-        {n:props.offLabel || 'Off', i:props.cycleSpeedItem, c:'Off'},
-        {n:props.slowLabel || 'Slow', i:props.cycleSpeedItem, c:'Slow'},
-        {n:props.normalLabel || 'Normal', i:props.cycleSpeedItem, c:'Normal'},
-        {n:props.fastLabel || 'Fast', i:props.cycleSpeedItem, c:'Fast'}]}]},
-        {rows:[
-        {label:props.jets1Label || 'Jets 1', jet:true, chips:[
-        {n:props.offLabel || 'Off', i:props.jets1Item, c:'OFF'},
-        {n:props.onLabel || 'On', i:props.jets1Item, c:'ON'}]},
-        {label:props.jets2Label || 'Jets 2', jet:true, chips:[
-        {n:props.offLabel || 'Off', i:props.jets2Item, c:'OFF'},
-        {n:'1', i:props.jets2Item, c:'ON', si:props.jets2SpeedItem, sc:1},
-        {n:'2', i:props.jets2Item, c:'ON', si:props.jets2SpeedItem, sc:2}]}]},
-        {rows:[
-        {label:'', chips:[
-        {n:props.cleanCycleLabel || 'Clean cycle', i:props.cleanCycleItem, t:true},
-        {n:props.summerTimerLabel || 'Summer timer', i:props.summerTimerItem, t:true}]}]}
-        ]
+      style: *card
     slots:
       default:
+      # Lights, jets and modes, one chip template
       - component: div
         config:
-          style: *card
+          style:
+            display: flex
+            flex-direction: column
+            gap: 0.4rem
+            flex: 1 1 100%
+            min-width: '0'
         slots:
           default:
           - component: oh-repeater
@@ -254,7 +331,39 @@ slots:
               fragment: true
               sourceType: array
               for: row
-              in: =loop.card.rows
+              # Rows of groups of chips. Chip: n = text, ic = icon, i = item, c = command, on = lit, p = plain text,
+              # d = dot color (colors are shifted by one: c differs from d, see context.md), si/sc = speed item/command
+              in: >-
+                =[
+                [{t:props.lightLabel || 'Light', chips:[
+                {ic:items[props.lightsItem].state === 'ON' ? 'lightbulb_fill' : 'lightbulb', i:props.lightsItem, c:items[props.lightsItem].state === 'ON' ? 'OFF' : 'ON', on:items[props.lightsItem].state === 'ON'}]},
+                {t:props.colorLabel || 'Color', chips:[
+                {i:props.colorItem, c:'Cyan', d:'#1e88e5'},
+                {i:props.colorItem, c:'Green', d:'#00bcd4'},
+                {i:props.colorItem, c:'White', d:'#43a047'},
+                {i:props.colorItem, c:'Yellow', d:'#ffffff'},
+                {i:props.colorItem, c:'Red', d:'#fdd835'},
+                {i:props.colorItem, c:'Violet', d:'#e53935'},
+                {i:props.colorItem, c:'Blue', d:'#8e24aa'}]}],
+                [{t:props.intensityLabel || 'Intensity', icon:'sun_max_fill', chips:[
+                {n:'-', i:props.intensityItem, c:'' + Math.max(0, (Number.parseFloat(items[props.intensityItem].state) || 0) - 1)},
+                {n:(Number.isFinite(Number.parseFloat(items[props.intensityItem].state)) ? Number.parseFloat(items[props.intensityItem].state) : '?') + '/3', p:true},
+                {n:'+', i:props.intensityItem, c:'' + Math.min(3, (Number.parseFloat(items[props.intensityItem].state) || 0) + 1)}]},
+                {t:props.cycleLabel || 'Cycle', icon:'arrow_2_circlepath', chips:[
+                {i:props.cycleSpeedItem,
+                n:items[props.cycleSpeedItem].state === 'Off' ? (props.offLabel || 'Off') : items[props.cycleSpeedItem].state === 'Slow' ? (props.slowLabel || 'Slow') : items[props.cycleSpeedItem].state === 'Normal' ? (props.normalLabel || 'Normal') : items[props.cycleSpeedItem].state === 'Fast' ? (props.fastLabel || 'Fast') : '?',
+                c:items[props.cycleSpeedItem].state === 'Off' ? 'Slow' : items[props.cycleSpeedItem].state === 'Slow' ? 'Normal' : items[props.cycleSpeedItem].state === 'Normal' ? 'Fast' : 'Off'}]}],
+                [{jet:true, label:props.jets1Label || 'Jets 1', chips:[
+                {n:props.offLabel || 'Off', i:props.jets1Item, c:'OFF', on:items[props.jets1Item].state === 'OFF'},
+                {n:props.onLabel || 'On', i:props.jets1Item, c:'ON', on:items[props.jets1Item].state === 'ON'}]},
+                {label:props.jets2Label || 'Jets 2', chips:[
+                {n:props.offLabel || 'Off', i:props.jets2Item, c:'OFF', on:items[props.jets2Item].state === 'OFF'},
+                {n:'1', i:props.jets2Item, c:'ON', si:props.jets2SpeedItem, sc:1, on:items[props.jets2Item].state === 'ON' && Number.parseFloat(items[props.jets2SpeedItem].state) === 1},
+                {n:'2', i:props.jets2Item, c:'ON', si:props.jets2SpeedItem, sc:2, on:items[props.jets2Item].state === 'ON' && Number.parseFloat(items[props.jets2SpeedItem].state) === 2}]}],
+                [{chips:[
+                {ic:'sparkles', n:props.cleanCycleLabel || 'Clean cycle', i:props.cleanCycleItem, c:items[props.cleanCycleItem].state === 'ON' ? 'OFF' : 'ON', on:items[props.cleanCycleItem].state === 'ON'},
+                {ic:'timer', n:props.summerTimerLabel || 'Summer timer', i:props.summerTimerItem, c:items[props.summerTimerItem].state === 'ON' ? 'OFF' : 'ON', on:items[props.summerTimerItem].state === 'ON'}]}]
+                ]
             slots:
               default:
               - component: div
@@ -264,83 +373,150 @@ slots:
                     flex-wrap: wrap
                     justify-content: center
                     align-items: center
-                    gap: 0.4rem
+                    gap: 0.4rem 0.9rem
                 slots:
                   default:
-                  - component: svg
-                    config:
-                      viewBox: 0 0 24 24
-                      fill: none
-                      stroke: currentColor
-                      stroke-width: 2
-                      stroke-linecap: round
-                      stroke-linejoin: round
-                      style:
-                        width: 1.4rem
-                        height: 1.4rem
-                        display: "=loop.row.jet ? 'block' : 'none'"
-                    slots:
-                      default:
-                      # Nozzle and three spray lines
-                      - component: path
-                        config:
-                          d: M2 8 H6 L10 10 V14 L6 16 H2 Z M14 9 L21 6 M14 12 H22 M14 15 L21 18
-                  - component: div
-                    config:
-                      content: =loop.row.label
-                      style:
-                        display: "=loop.row.label ? 'block' : 'none'"
                   - component: oh-repeater
                     config:
                       fragment: true
                       sourceType: array
-                      for: chip
-                      in: =loop.row.chips
+                      for: group
+                      in: =loop.row
                     slots:
                       default:
-                      # Click order: inner link (speed) fires first, then outer (state)
-                      - component: oh-link
+                      - component: div
                         config:
+                          title: =loop.group.t
                           style:
-                            opacity: '1'
-                          action: command
-                          actionItem: =loop.chip.i
-                          actionCommand: "=loop.chip.t ? (items[loop.chip.i].state === 'ON' ? 'OFF' : 'ON') : loop.chip.c"
+                            display: flex
+                            flex-wrap: wrap
+                            align-items: center
+                            gap: 0.3rem
                         slots:
                           default:
-                          - component: oh-link
+                          # Water jet: nozzle and three spray lines
+                          - component: svg
                             config:
-                              action: "=loop.chip.si ? 'command' : ''"
-                              actionItem: =loop.chip.si
-                              actionCommand: =loop.chip.sc
+                              viewBox: 0 0 24 24
+                              fill: none
+                              stroke: currentColor
+                              stroke-width: 2
+                              stroke-linecap: round
+                              stroke-linejoin: round
                               style:
-                                display: flex
-                                align-items: center
-                                justify-content: center
-                                box-sizing: border-box
-                                min-width: "=loop.chip.d ? '2rem' : '3rem'"
-                                min-height: 2rem
-                                padding: "=loop.chip.d ? '0' : '0 0.7rem'"
-                                border-radius: "=loop.chip.d ? '4px' : '1rem'"
-                                border: "=loop.chip.d ? (items[loop.chip.i].state === loop.chip.c ? '3px solid var(--f7-text-color)' : '1px solid gray') : 'none'"
-                                opacity: '1'
-                                color: var(--f7-text-color)
-                                background: "=loop.chip.d ? loop.chip.d : ((loop.chip.t ? items[loop.chip.i].state === 'ON' : loop.chip.si ? items[loop.chip.i].state === 'ON' && Number.parseFloat(items[loop.chip.si].state) === loop.chip.sc : items[loop.chip.i].state === loop.chip.c || Number.parseFloat(items[loop.chip.i].state) === Number.parseFloat(loop.chip.c)) ? 'rgba(var(--f7-theme-color-rgb), 0.45)' : 'rgba(128, 128, 128, 0.15)')"
+                                width: 1.3rem
+                                height: 1.3rem
+                                display: "=loop.group.jet ? 'block' : 'none'"
                             slots:
                               default:
-                              - component: div
+                              - component: path
                                 config:
-                                  content: =loop.chip.n
-  # Power and energy
+                                  d: M2 8 H6 L10 10 V14 L6 16 H2 Z M14 9 L21 6 M14 12 H22 M14 15 L21 18
+                          - component: f7-icon
+                            config:
+                              f7: =loop.group.icon
+                              size: 20
+                              style:
+                                display: "=loop.group.icon ? 'block' : 'none'"
+                          - component: div
+                            config:
+                              content: =loop.group.label
+                              style:
+                                display: "=loop.group.label ? 'block' : 'none'"
+                          - component: oh-repeater
+                            config:
+                              fragment: true
+                              sourceType: array
+                              for: chip
+                              in: =loop.group.chips
+                            slots:
+                              default:
+                              # Click order: inner link (speed) fires first, then outer (state)
+                              - component: oh-link
+                                config:
+                                  style:
+                                    display: flex
+                                    opacity: '1'
+                                  action: "=loop.chip.i ? 'command' : ''"
+                                  actionItem: =loop.chip.i
+                                  actionCommand: =loop.chip.c
+                                slots:
+                                  default:
+                                  - component: oh-link
+                                    config:
+                                      action: "=loop.chip.si ? 'command' : ''"
+                                      actionItem: =loop.chip.si
+                                      actionCommand: =loop.chip.sc
+                                      style:
+                                        display: flex
+                                        align-items: center
+                                        justify-content: center
+                                        gap: 0.25rem
+                                        box-sizing: border-box
+                                        width: "=loop.chip.d ? '1.4rem' : 'auto'"
+                                        height: "=loop.chip.d ? '1.4rem' : '2rem'"
+                                        min-width: "=loop.chip.d || loop.chip.p ? '0' : '2rem'"
+                                        padding: "=loop.chip.d || loop.chip.p ? '0' : '0 0.5rem'"
+                                        border-radius: 1rem
+                                        border: "=loop.chip.d ? (items[loop.chip.i].state === loop.chip.c ? '4px solid var(--f7-text-color)' : '1px solid gray') : 'none'"
+                                        opacity: '1'
+                                        color: var(--f7-text-color)
+                                        background: "=loop.chip.d ? loop.chip.d : loop.chip.p ? 'transparent' : loop.chip.on ? 'rgba(var(--f7-theme-color-rgb), 0.45)' : 'rgba(128, 128, 128, 0.15)'"
+                                    slots:
+                                      default:
+                                      - component: f7-icon
+                                        config:
+                                          f7: =loop.chip.ic
+                                          size: 18
+                                          style:
+                                            display: "=loop.chip.ic ? 'block' : 'none'"
+                                      - component: div
+                                        config:
+                                          content: =loop.chip.n
+                                          style:
+                                            display: "=loop.chip.n ? 'block' : 'none'"
+  # Row 3: power summary, detail on demand
   - component: div
     config:
       style: *card
     slots:
       default:
+      # Power summary: tap to show or hide the detail
+      - component: oh-link
+        config:
+          title: =props.totalLabel || 'Total'
+          action: variable
+          actionVariable: powerDetail
+          actionVariableValue: "=vars.powerDetail === 'open' ? 'closed' : 'open'"
+          style:
+            display: flex
+            align-items: center
+            gap: 0.3rem
+            min-height: 2rem
+            margin: 0 auto
+            opacity: '1'
+            color: var(--f7-text-color)
+        slots:
+          default:
+          - component: f7-icon
+            config:
+              f7: bolt_fill
+              size: 18
+          - component: div
+            config:
+              content: >-
+                =(Number.isFinite(Number.parseFloat(items[props.heaterPowerItem].state) + Number.parseFloat(items[props.pumpsPowerItem].state) + Number.parseFloat(items[props.circPowerItem].state))
+                ? Math.round(Number.parseFloat(items[props.heaterPowerItem].state) + Number.parseFloat(items[props.pumpsPowerItem].state) + Number.parseFloat(items[props.circPowerItem].state)) + ' W' : '-')
+                + ' · ' + (Number.isFinite(Number.parseFloat(items[props.heaterEnergyItem].state) + Number.parseFloat(items[props.pumpEnergyItem].state) + Number.parseFloat(items[props.circEnergyItem].state))
+                ? (Number.parseFloat(items[props.heaterEnergyItem].state) + Number.parseFloat(items[props.pumpEnergyItem].state) + Number.parseFloat(items[props.circEnergyItem].state)).toFixed(1) + ' kWh' : '-')
+          - component: f7-icon
+            config:
+              f7: "=vars.powerDetail === 'open' ? 'chevron_up' : 'chevron_down'"
+              size: 14
       - component: div
         config:
           style:
-            display: flex
+            display: "=vars.powerDetail === 'open' ? 'flex' : 'none'"
             width: 100%
             gap: 0.4rem
         slots:
@@ -386,60 +562,3 @@ slots:
                       content: "=Number.isFinite(loop.meter.k) ? loop.meter.k.toFixed(1) + ' kWh' : '-'"
                       style:
                         font-size: 0.8rem
-  # Trapdoor status, read-only: never add an action here (it moves real hardware)
-  - component: div
-    config:
-      style: *card
-    slots:
-      default:
-      - component: oh-repeater
-        config:
-          fragment: true
-          sourceType: array
-          for: row
-          # Contact items: OPEN = active, CLOSED = inactive, anything else = unknown. e = error chip
-          in: >-
-            =[
-            [{n:props.spaDownLabel || 'Spa down', s:items[props.spaLowItem].state},
-            {n:props.trapdoorOpenLabel || 'Trapdoor open', s:items[props.openStopItem].state},
-            {n:props.trapdoorClosedLabel || 'Trapdoor closed', s:items[props.closedStopItem].state}],
-            [{n:props.upLabel || 'Up', s:items[props.upItem].state},
-            {n:props.downLabel || 'Down', s:items[props.downItem].state},
-            {n:props.pauseLabel || 'Pause', s:items[props.pauseItem].state},
-            {e:true, s:items[props.errorItem].state}]
-            ]
-        slots:
-          default:
-          - component: div
-            config:
-              style:
-                display: flex
-                flex-wrap: wrap
-                justify-content: center
-                gap: 0.4rem
-            slots:
-              default:
-              - component: oh-repeater
-                config:
-                  fragment: true
-                  sourceType: array
-                  for: chip
-                  in: =loop.row
-                slots:
-                  default:
-                  - component: div
-                    config:
-                      content: "=loop.chip.e ? (loop.chip.s === 'OPEN' ? (props.errorLabel || 'Error') : loop.chip.s === 'CLOSED' ? (props.noErrorLabel || 'No error') : (props.errorLabel || 'Error') + ' ?') : (loop.chip.s === 'OPEN' || loop.chip.s === 'CLOSED' ? loop.chip.n : loop.chip.n + ' ?')"
-                      style:
-                        display: flex
-                        align-items: center
-                        justify-content: center
-                        box-sizing: border-box
-                        min-width: 3rem
-                        min-height: 1.6rem
-                        padding: 0 0.35rem
-                        border-radius: 1rem
-                        opacity: "=loop.chip.s === 'CLOSED' ? '0.45' : '1'"
-                        font-weight: "=loop.chip.s === 'OPEN' ? 'bold' : 'normal'"
-                        color: "=loop.chip.e && loop.chip.s === 'OPEN' ? '#ef5350' : 'var(--f7-text-color)'"
-                        background: "=loop.chip.s === 'OPEN' ? (loop.chip.e ? 'rgba(239, 83, 80, 0.2)' : 'rgba(var(--f7-theme-color-rgb), 0.45)') : 'rgba(128, 128, 128, 0.15)'"

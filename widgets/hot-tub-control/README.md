@@ -9,17 +9,35 @@ See [`widget.yaml`](widget.yaml) and [`context.md`](context.md).
 
 ## What it does
 
+The layout is compact, in three cards: temperature with a column of trapdoor
+pictograms on its right, then the controls, then power.
+
 - **Temperature:** a 240° arc from 26 to 40 °C follows the water temperature.
   A red mark shows the target. Below it: current temperature, `−` target `+`
   (0.5 °C steps, 26.5 to 40), then heating state and heater outlet temperature.
 - **Arc color:** blue below 34 °C, green from 34 to below 39, red from 39.
-- **Lights:** on/off, seven color squares, intensity 0–3, color cycle speed.
+- **Lights:** bulb button, seven color dots (the selected one has a thick border),
+  intensity `−` `n/3` `+`, and one color cycle button. Each tap on it sends the
+  next speed: Off, Slow, Normal, Fast, Off.
 - **Jets:** Jets 1 off/on. Jets 2 off/1/2.
 - **Modes:** clean cycle, summer timer.
-- **Power:** W and kWh for heater, pumps, circulation pump, and the total.
-- **Trapdoor (read-only):** spa down, trapdoor open, trapdoor closed, then up, down,
-  pause and error. Active chips are highlighted, inactive ones dimmed.
-  Unknown states show `?`. The card sends no command.
+- **Power:** total W and kWh. Tap it to show or hide the detail for heater, pumps,
+  circulation pump and total. The detail starts closed.
+- **Trapdoor (read-only):** five pictograms, see below. They send no command.
+
+## Trapdoor pictograms
+
+Hover a pictogram to read its meaning. An unknown state shows `?`.
+
+| Pictogram | Shows |
+|---|---|
+| Trapdoor | Lid flat (closed), lid raised high (open), lid half raised (both end stops inactive) |
+| Spa | Ground line above the tub (spa down) or under it (spa not down). No sensor reports "fully up" |
+| Movement | Blinking up or down arrow. Dim double chevron when not moving |
+| Pause | Two bars, highlighted when paused, dim when not |
+| Error | Check mark, or red warning triangle |
+
+Both end stops active, or both movement signals active, shows `?`.
 
 ## Prerequisites
 
@@ -64,7 +82,7 @@ These are the full default names.
 | `Trapdoor_Spa_Bas` | Spa down | `spaLowItem` |
 | `Trapdoor_Fdc_Ouverture` | Trapdoor open | `openStopItem` |
 | `Trapdoor_Fdc_Fermeture` | Trapdoor closed | `closedStopItem` |
-| `Trapdoor_Marche` | Up | `upItem` |
+| `Trapdoor_Montee` | Up | `upItem` |
 | `Trapdoor_Descente` | Down | `downItem` |
 | `Trapdoor_Etat_Pause` | Pause | `pauseItem` |
 | `Trapdoor_Etat_Erreur` | Error | `errorItem` |
@@ -74,8 +92,9 @@ These are the full default names.
 
 ## Labels
 
-Every visible word has an optional text prop, in the **Labels (optional)** group.
-An empty prop shows the English default. Only the display changes: commands and
+Every word has an optional text prop, in the **Labels (optional)** group. Some
+labels are visible, others only appear on hover (color, intensity, cycle and
+pictogram names). An empty prop shows the English default. Only the display changes: commands and
 state checks stay the same.
 
 | Prop | English default |
@@ -158,6 +177,14 @@ Requests, in order:
 8. Rename the end stop chips to "Trapdoor open" and "Trapdoor closed", and make
    every label translatable.
 9. Drive "Up" from the `marche` signal, remove "Running", and add "Pause".
+   Corrected later: "Up" comes from `montee`, "Down" from `descente`. `marche`
+   means moving in either direction.
+
+10. Make the widget much lower: two columns, color dots, a single cycle button,
+    trapdoor pictograms, and power detail on demand.
+
+11. Rearrange into three rows: temperature and trapdoor pictograms, controls,
+    power.
 
 House rules applied: plain `div`s rather than `f7-*` layout blocks, inline
 styles, flexbox, no absolute positioning. The text over the gauge uses a CSS
@@ -179,9 +206,9 @@ grid stack: SVG and text share one cell.
 - **`;` and `&&` can get escaped** when pasted into zsh (`\;`, then 404/400
   errors). `curl --next` avoids both.
 - **Colors are shifted by one** on this tub: sending `Blue` lights violet. Each
-  square sends the next name:
+  dot sends the next name:
 
-  | Square | Violet | Blue | Cyan | Green | White | Yellow | Red |
+  | Dot | Violet | Blue | Cyan | Green | White | Yellow | Red |
   |---|---|---|---|---|---|---|---|
   | Sends | Blue | Cyan | Green | White | Yellow | Red | Violet |
 
@@ -190,6 +217,9 @@ grid stack: SVG and text share one cell.
 - **An `oh-masonry` column squeezes the widget** to about 160px in a popup. The
   widget placed directly in the page's default slot rendered blank. Use block →
   row → column.
+- **Blinking arrows** use an SVG `animate` child, since inline styles cannot
+  define keyframes.
+- **Tooltips** need a mouse. On a touch screen, the pictograms have no text.
 - **Arc length:** `stroke-dasharray` is `p + ' 200'` with `pathLength: 100`. A
   gap of 100 left a stray dot at the end of the arc. A small dot still shows at
   the start at 26 °C or below.
@@ -211,12 +241,14 @@ Confirmed at the tub:
 
 - Light on/off.
 - Jets 1, and Jets 2 at speed 1 and 2 (tested with REST commands).
-- All seven color squares.
+- All seven color commands (tested with the earlier square layout).
 
 Not confirmed at the tub:
 
 - Intensity, color cycle speed, clean cycle, summer timer.
 - The target `−` / `+` buttons.
 - The green and red arc colors: checked by evaluating the expression only.
-- The trapdoor card: not checked against real trapdoor movement. Its
-  expressions were evaluated with mock items only.
+- The compact layout: not checked in openHAB. Its expressions were evaluated
+  with mock items and rendered as static HTML, with placeholder icons.
+- The blinking arrows, the hover titles and the power detail toggle in Main UI.
+- The trapdoor pictograms: not checked against real trapdoor movement.
